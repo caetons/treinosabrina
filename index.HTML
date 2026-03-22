@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boa sorte ❤️</title>
+    <style>
+        body { font-family: sans-serif; background-color: #fff0f5; color: #333; padding: 10px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; justify-content: center; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); width: 100%; max-width: 450px; text-align: center; box-sizing: border-box; }
+        h1 { color: #d63384; font-size: 1.4rem; margin-top: 0; }
+        .anime-img { max-width: 100%; height: auto; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-height: 250px; object-fit: cover; }
+        .question { font-weight: bold; margin-bottom: 15px; line-height: 1.4; font-size: 1.1rem; }
+        input { width: 90%; padding: 12px; border: 2px solid #ffb6c1; border-radius: 8px; font-size: 1.1rem; margin-bottom: 15px; box-sizing: border-box; }
+        button { background-color: #ff69b4; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; width: 90%; }
+        button:hover { background-color: #d63384; }
+        #feedback { margin-top: 15px; font-weight: bold; min-height: 50px; }
+        .correct { color: #28a745; font-size: 1.2rem; }
+        .wrong { color: #dc3545; display: block; margin-bottom: 5px; }
+        .hint-text { color: #6f42c1; font-style: italic; font-weight: normal; font-size: 0.95rem; line-height: 1.3; display: block; }
+        .progress { font-size: 0.85rem; color: #888; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+        .final-msg { color: #d63384; font-size: 1.3rem; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>💕 Treino de Porcentagem</h1>
+    <div id="quiz-container">
+        <img id="anime-image" class="anime-img" src="" alt="Cena do Anime">
+        <p class="question" id="question-text"></p>
+        <input type="number" id="answer-input" placeholder="Sua resposta..." inputmode="numeric">
+        <br>
+        <button onclick="checkAnswer()">Enviar Resposta</button>
+        <div id="feedback"></div>
+        <p class="progress" id="progress-text"></p>
+    </div>
+</div>
+
+<script>
+    // Array de objetos das questões com Pergunta (q), Resposta (a), Macete (h) e Imagem (i)
+    // Usando URLs públicas e estáveis para as imagens.
+    const questions = [
+        { 
+            q: "Sawako (Kimi ni Todoke) quer fazer 50 chocolates. Já terminou 16%. Quantos ela fez?", 
+            a: 8, 
+            h: "Tente o macete da vírgula: 5 x 16 = 80... Pule duas casas: 0,80 (não)... Multiplique 50 x 0,16... Ou pense: 16% de 50 é a metade de 16!", 
+            i: "https://a.storyblok.com/f/178900/750x422/2279b8b399/kimi_ni_todoke_from_me_to_you_sadako_hero.jpg/m/filters:quality(95)format(webp)" // Sawako fofa se esforçando
+        },
+        { 
+            q: "O Festival (Toradora, meu anime favorito ❤️) vendeu 75% de 200 ingressos. Quantos foram vendidos?", 
+            a: 150, 
+            h: "Pense em frações: 75% é o mesmo que três quartos (3/4). Divida 200 por 4 (50) e multiplique o resultado por 3.", 
+            i: "https://i0.wp.com/www.bgeekyblog.com/wp-content/uploads/2016/07/wallpaper-designs-toradora-mostrar-matta-spoiler-37049.jpg?resize=1024%2C576&ssl=1" // Taiga e Ryuuji trabalhando juntos
+        },
+        { 
+            q: "Taki (Your Name) andou 12km, o que é 60% do total. Qual o total (em km)?", 
+            a: 20, 
+            h: "Regra de Três Rápida: Se 60% é 12, quanto é 10%? (12 ÷ 6 = 2). Agora multiplique 10% por 10 para achar 100%.", 
+            i: "https://images.squarespace-cdn.com/content/v1/5ccabcf60b77bdbb3acaf70a/1579264678623-SC2IXEL3KBWXQ7MP890M/Meeting.png?format=2500w" // Taki procurando Mitsuha
+        },
+        { 
+            q: "Shirogane (Kaguya-sama) atrasou em 10% de 30 encontros. Quantos atrasos?", 
+            a: 3, 
+            h: "A Regra Suprema dos Zeros! Corte o zero do número 30 e o zero do 10%. O que sobrou? Multiplique 3 x 1.", 
+            i: "https://tm.ibxk.com.br/2022/06/12/12123905589000.jpg?ims=1000x400/filters:quality(80)" // Kaguya pensativa/torcendo
+        },
+        { 
+            q: "Chitanda (Hyouka) viu 150 doces. 20% são de morango. Quantos são?", 
+            a: 30, 
+            h: "Dica: Calcule 10% primeiro (anda a vírgula uma casa: 15). 20% é o dobro disso. Quanto é 15 + 15?", 
+            i: "https://static.wikia.nocookie.net/hyouka/images/3/38/Watashi_Kininarimasu.jpg/revision/latest/scale-to-width-down/1000?cb=20121107214302" // Chitanda curiosa e animada
+        },
+        { 
+            q: "Tada-kun tirou 500 fotos. 8% ficaram boas. Quantas fotos boas?", 
+            a: 40, 
+            h: "Corta-Zeraço! Corte os dois zeros do número 500 e multiplique o que sobrou (5) pelo valor da porcentagem (8).", 
+            i: "https://external-preview.redd.it/is-tada-never-falls-in-love-worth-your-time-v0-Xq1w-W6FrgPefN5kXIw6BaMy7ZVPmbfX-Pw3unQr8PE.jpg?auto=webp&s=2a073f5715878bd594bd55e5be7a724bb9ea8aca" // Tada tirando foto
+        },
+        { 
+            q: "Narumi (Wotakoi) tinha 80 mangás e ganhou +25%. Com quantos ficou no total?", 
+            a: 100, 
+            h: "25% é sempre a quarta parte (dividir por 4). Calcule o aumento (80 ÷ 4 = 20) e some ao valor original (80 + 20)!", 
+            i: "https://cupulatrovao.com.br/wp-content/uploads/2021/05/wotakoi-narumi-momose-1024x576.jpg" // Narumi feliz com mangás
+        },
+        { 
+            q: "Passagem de R$ 60 aumentou 15%. Qual o valor do aumento (em R$)?", 
+            a: 9, 
+            h: "Dica: Calcule 10% (R$ 6,00) e calcule 5% (metade de 10%, R$ 3,00). Agora some os dois!", 
+            i: "https://external-preview.redd.it/makoto-shinkai-retrospective-5-centimeters-per-second-v0-JDljK4I9dspLCLtMTgVhAGyMO6vlbuTMZ-xozui3KiI.jpg?width=1080&crop=smart&auto=webp&s=0cd47e3164d31ba1419c058f08f0cb5f6a9380af" // Cena clássica do trem de 5cm/s
+        }
+    ];
+
+    let current = 0;
+
+    function loadQuestion() {
+        const feedback = document.getElementById('feedback');
+        feedback.innerHTML = ''; // Limpa o feedback anterior
+
+        if (current < questions.length) {
+            document.getElementById('question-text').innerText = questions[current].q;
+            document.getElementById('anime-image').src = questions[current].i; // Atualiza a imagem
+            document.getElementById('progress-text').innerText = `Questão ${current + 1} de ${questions.length}`;
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').focus(); // Foca no input para facilitar
+        } else {
+            // Mensagem Final Motivadora
+            document.getElementById('quiz-container').innerHTML = `
+                <img class="anime-img" src="https://i.redd.it/ruwk0kfobsic1.gif" alt="Parabéns">
+                <h2 class="final-msg">🎉 Você terminou o treino!</h2>
+                <p>Acalma esse coração. Vai dar tudo certo, voce se esforçou. Respire fundo na prova e confie no que você sabe. Você vai arrasar! ❤️</p>
+            `;
+        }
+    }
+
+    function checkAnswer() {
+        const userVal = parseFloat(document.getElementById('answer-input').value);
+        const feedback = document.getElementById('feedback');
+        
+        if (isNaN(userVal)) {
+            feedback.innerHTML = "<span class='wrong'>⚠️ Digite um número primeiro!</span>";
+            return;
+        }
+
+        if (userVal === questions[current].a) {
+            feedback.innerHTML = "<span class='correct'>✅ Acertou! Arrasou demais!</span>";
+            // Espera um pouco antes de passar para a próxima
+            setTimeout(() => {
+                current++;
+                loadQuestion();
+            }, 1200);
+        } else {
+            // MOSTRA O ERRO E O MACETE ESPECÍFICO
+            feedback.innerHTML = `
+                <span class='wrong'>❌ Quase lá! Mas não é esse valor.</span>
+                <span class='hint-text'>Dica: ${questions[current].h}</span>
+            `;
+        }
+    }
+
+    // Carrega a primeira questão ao abrir
+    loadQuestion();
+</script>
+
+</body>
+</html>
